@@ -76,7 +76,7 @@
 
 ### 个人接口
 
-个人接口要求 `planner_flow` 能力和已启用的具名成员凭据，可以使用同源 GitHub 会话或成员 Bearer 凭据。
+个人接口要求 `planner_flow` 能力和已启用的具名成员凭据，可以使用同源 GitHub 会话或成员 Bearer 凭据。仅有验证员角色的具名账户可查询状态、提交和查看本人反馈，申请开通 Planner 时会返回 HTTP `403`。
 
 | 方法与路径 | 请求与结果 |
 | --- | --- |
@@ -95,8 +95,14 @@
 | --- | --- |
 | `POST /api/admin/planner/audit` | 传 `member_id`、`action`（`approve` 或 `revoke`），可选 `note`、`cooldown_hours`（默认 72）。撤权移除 Planner 角色并吊销含该角色的 PAT 和设备凭据。 |
 | `POST /api/admin/members/{member_id}/quota` | 传 `hourly_task_limit`。正整数是个人上限，`0` 禁止创建，`null` 恢复站点默认值。 |
-| `GET /api/admin/feedback` | 可按 `status`、`category`、`member_id` 过滤工单，使用 `limit`（默认 50，最大 100）和 `offset`（默认 0）分页。返回 `tickets`、`provisional_planners`、`limit`、`offset`。待后审列表独立于工单筛选。 |
-| `POST /api/admin/feedback/{ticket_id}/resolve` | 传 `status`（`approved`、`rejected` 或 `resolved`）、`admin_reply` 和可选 `grant_hourly_limit`。返回 `{"ticket": {...}}`。授予配额时，工单和个人配额在同一事务更新。 |
+| `GET /api/admin/feedback` | 可按 `status`、`category`、`member_id` 过滤工单，使用 `q` 搜索标题、正文或成员 ID。工单按 `limit`（默认 50，最大 100）和 `offset`（默认 0）分页，返回 `tickets`、`total`、`limit`、`offset`。待后审列表 `provisional_planners` 独立于工单筛选和分页，使用 `planner_limit` 和 `planner_offset`，对应总数为 `planner_total`。 |
+| `POST /api/admin/feedback/{ticket_id}/resolve` | 传 `status`（`approved`、`rejected` 或 `resolved`）、`admin_reply` 和可选 `grant_hourly_limit`。返回 `{"ticket": {...}}`。仅在批准待处理的 `quota_increase` 工单时传入 `grant_hourly_limit`。授予配额时，工单和个人配额在同一事务更新。 |
+
+#### 防止覆盖其他管理员的修改
+
+1. 从 `GET /api/admin/feedback` 的 `tickets[]` 或 `provisional_planners[]` 读取目标成员的 `profile_version`。也可从 `POST /api/admin/github` 返回的 `members[]` 读取。该版本属于成员的 Planner 档案，同一成员的工单共享这个版本。
+2. 后审、调整个人配额或批复工单并授予配额时，在请求体中将读到的版本原样传给 `expected_profile_version`。例如，读取到版本 `0` 时，可用 `{"hourly_task_limit":4,"expected_profile_version":0}` 调整配额。版本必须是非负整数，传 `null` 或负数会返回 HTTP `400`。为兼容旧客户端，省略版本会跳过版本校验。只处理工单、不授予配额时，Host 不比较档案版本。
+3. 版本过期时，Host 返回 HTTP `409`，本次修改不生效。工单已处理也会返回 `409`。请刷新相关列表，重新核对成员状态、配额和工单，再决定是否用新版本提交。不要自动重试或删掉版本强行覆盖。
 
 ### 反馈工单字段
 
