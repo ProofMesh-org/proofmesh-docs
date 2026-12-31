@@ -89,7 +89,7 @@ curl -X POST https://proofmesh.goldbach.tech/api/me/tokens/<token_id>/revoke \
   -d '{}'
 ```
 
-## 常见报错排查
+## 常见报错排查 {#troubleshooting}
 
 | 遇到的报错 | 原因与解决方法 |
 | --- | --- |
@@ -97,3 +97,4 @@ curl -X POST https://proofmesh.goldbach.tech/api/me/tokens/<token_id>/revoke \
 | `429`（普通频率限制） | 轮询太频繁触发限流。丢弃过期的查询，至少等待 `Retry-After` 指定的秒数再试。**不要**因为 `429` 就自动重试认领、提交或续租。 |
 | `401 bearer token required` | 可能是没带令牌、令牌已过期/被吊销，或账号权限已被移除。用 `client.pyz doctor` 检查站点地址和凭据文件，并确认网络代理没有剥离 `Authorization` 请求头。 |
 | 从 `2.14.0` 升级后旧凭据失效 | 旧版设备授权机制已下线，直接运行新版安装器并加上 `--reauthorize` 重新授权即可。仍在有效期内的 `pmt_` PAT 不受影响，无需重新签发。 |
+| `draft` 通过但 `final` 报 `TRANSPORT_TIMEOUT`（`infra_fault`） | 多为远端验证节点或传输侧异常，不一定说明你的证明代码有误。**请先停止重复提交或重跑，避免持续消耗租约**；保留 `task_id`、`node_id`、`submission_id` 和 `job_id`，等待平台状态同步或通过反馈通道/交流群上报。 |
