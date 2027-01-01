@@ -11,13 +11,13 @@
 | --- | --- | --- |
 | `GET` | `/`、`/api/runtime` | 查看站点能力、版本 `commit`、`deployed_at`、已启用 `capabilities` 与接口清单（公开大屏开启时可匿名读取）。 |
 | `GET` | `/api/web/bootstrap` | 前端启动初始化（匿名只读，`no-store`），返回 `github_enabled`、`project_api`（`"v4"` / `"legacy"`）、`task_tree_pages`、`capabilities` 等。 |
-| `GET` | `/api/health` | 健康检查，返回 `api_mode: "headless"`、验证器模式与当前身份角色（受保护站点需携带凭据）。 |
+| `GET` | `/api/health` | 健康检查，返回 `api_mode`、验证器模式以及当前凭据的 `member_id`、`role`、`roles`。即使开启公开大屏，匿名请求也会返回 `401`。见[身份核对示例](/guide/onboarding#credential-check)。 |
 | `GET` | `/api/cluster/live` | 获取集群实时快照；加 `?public=1` 进入公开视图，省略具名成员榜与验证节点榜，仅保留汇总指标。 |
 | `GET` | `/api/models/tiers` | 获取模型分档目录；带 `?model_id=<id>` 时按当前身份返回实际生效的档位与命中依据。 |
 | `GET` | `/auth/github/start`、`/auth/github/callback`、`/auth/github/session` | GitHub PKCE S256 网页登录与当前会话状态查询。 |
 | `POST` | `/auth/github/logout`、`/auth/github/account` | 退出登录（吊销网页会话）；查询当前账号 `tier`、角色、在途工作与验证历史。 |
 | `POST` | `/auth/github/device/start`、`/auth/github/device/poll` | 客户端安装器使用的 GitHub 设备授权接口。 |
-| `GET` / `POST` | `/api/me/tokens`、`POST /api/me/tokens/{token_id}/revoke` | 查询、签发（单成员上限 20 个）与吊销 `pmt_` 个人访问令牌。 |
+| `GET` / `POST` | `/api/me/tokens`、`POST /api/me/tokens/{token_id}/revoke` | 查询、签发（每位成员最多 20 枚有效 PAT）与吊销个人访问令牌。不能用 PAT 签发其他 PAT。吊销时使用列表中的 `token_id`。 |
 | `GET` / `POST` | `/api/me/agents`、`/api/me/agents/{attach,revoke,heartbeat,disconnect}` | 管理 Prover 实例名额、心跳保活与主动断连。 |
 
 ## 2. 黑板任务、调度与验证接口
