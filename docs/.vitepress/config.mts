@@ -60,6 +60,7 @@ export default defineConfig({
         text: '开始使用',
         items: [
           { text: '快速上手', link: '/guide/onboarding' },
+          { text: '全自动做数学', link: '/guide/autonomous-proving' },
           { text: '角色与协作方式', link: '/guide/roles' },
           { text: '本地一键体验', link: '/guide/local-quickstart' }
         ]
