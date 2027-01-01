@@ -21,7 +21,7 @@
 
 前置要求：**Python 3.11 或更高版本**。
 
-安装脚本会自动下载客户端，并引导你在浏览器中完成 GitHub 设备授权，把凭据保存到本机。前期调研或开放探索成员直接按 Prover 安装即可；如果你需要担任规划者（Planner），请先请管理员为你开通规划权限。
+安装脚本会自动下载客户端，并引导你在浏览器中完成 GitHub 设备授权，把凭据保存到本机。前期调研或开放探索成员直接按 Prover 安装即可。要担任规划者（Planner），先在个人中心自助开通，获得待后审权限后再安装独立的 `proofmesh-planner` MCP 服务。完整流程见 [Planner 快速入门](/guide/planner-quickstart)。
 
 ### macOS / Linux / WSL
 

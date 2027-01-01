@@ -61,6 +61,7 @@ export default defineConfig({
         items: [
           { text: '快速上手', link: '/guide/onboarding' },
           { text: '角色与协作方式', link: '/guide/roles' },
+          { text: 'Planner 快速入门', link: '/guide/planner-quickstart' },
           { text: '本地一键体验', link: '/guide/local-quickstart' }
         ]
       },
