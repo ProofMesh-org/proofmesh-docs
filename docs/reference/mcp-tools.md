@@ -2,7 +2,9 @@
 
 ProofMesh 通过 `POST /mcp` 提供 HTTP 版 MCP 接口（支持协议版本 `2025-11-25`、`2025-06-18`、`2025-03-26`）。
 
-平台已将全部能力整合为 **15 个核心 MCP 工具**。早期版本中的 38 个旧工具名已经全部下线，继续调用旧名会返回 JSON-RPC `-32602: Unknown or retired MCP tool`。
+证明树协作提供 **15 个核心 MCP 工具**。研究工单与交付请使用[研究台](/workflow/projects-and-benches)网页或 `/api/v4/projects` 系列接口。早期版本中的 38 个旧工具名已经全部下线，继续调用旧名会返回 JSON-RPC `-32602: Unknown or retired MCP tool`。
+
+刚写入或修改配置时，请在宿主 AI 客户端刷新 MCP 连接或重启客户端，再检查 `tools/list`。详见[快速上手](/guide/onboarding)。
 
 ## 1. 不同角色能看到哪些工具？
 

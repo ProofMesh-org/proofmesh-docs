@@ -15,7 +15,7 @@ ProofMesh 用简洁的权限分工把日常协作串在一起，同时也把「�
 
 早期版本曾在黑板里设过独立的 `researcher` 角色，也支持在黑板任务上开启探索队列。随着实践深入，我们发现把「还在摸索思路的开放研究」和「命题已经定型的 Lean 正式证明」混在一起，反而容易互相干扰，因此做了三点精简：
 
-- **身份合二为一**：不再维护单独的 `researcher` 角色。做文献调研、数值探针或反例排查的成员，直接用普通解题者（Prover）账号接入即可。
+- **接入时选 Prover**：文献调研、数值探针或反例排查都沿用 Prover 配置和凭据。研究台的工单由网页 `/projects` 或 HTTP 接口 `/api/v4/projects` 系列提供，目前没有独立的 Researcher MCP 工具。项目内的写入权限由项目成员身份与角色决定。
 - **探索工作迁入研究台**：开放式数学研究、数值实验、障碍账本以及多 Agent 接力，现在统一放在 [研究台与接力协作](/workflow/projects-and-benches) 里进行，与正式的 Lean 黑板清晰分离。
 - **旧版黑板探索参数已下线**：调用任务策略接口 `POST /api/tasks/{task_id}/policy` 时，如果传入任何非空的旧探索字段（`exploration_enabled`、`exploration_active_limit`、`exploration_draft_limit`），服务端会直接拒绝整个请求并返回 `501 exploration_policy_unsupported`（同一次请求里的其他字段也不会生效）。
 
