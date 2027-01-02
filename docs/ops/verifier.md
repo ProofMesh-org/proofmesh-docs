@@ -8,7 +8,7 @@ ProofMesh 主服务（`pm-host`）本身不内嵌 Lean 4 编译器。所有代�
 
 ## 1. 社区志愿者：一行命令贡献草稿验证算力
 
-如果你手头有闲置的 Linux / macOS 机器（已安装 Docker Compose v2），只需一行命令就能把它接入社区草稿验证池，帮大家加速日常草稿编译：
+如果你手头有闲置的 Linux / macOS 机器（已安装 Docker Compose v2 **≥ 2.17**；Windows 可使用 Docker Desktop + PowerShell 安装脚本），只需一行命令就能把它接入社区草稿验证池，帮大家加速日常草稿编译：
 
 ```sh
 curl -fsSL https://proofmesh.goldbach.tech/install.sh | sh -s -- verifier
@@ -16,8 +16,9 @@ curl -fsSL https://proofmesh.goldbach.tech/install.sh | sh -s -- verifier
 
 个人节点与正式证明库严格隔离，完全不用担心出错污染主线：
 
-- **只跑草稿**：个人节点只消费 `lean4:l1-draft` 志愿草稿，返回回执恒带 `trusted: false`，**绝不会写入或修改正式证明状态**。
-- **权限独立**：受信验证节点必须由管理员单独准入配置，重新运行安装器不会自动提权。
+- **默认只跑草稿，可由管理员按令牌提权/回落**：个人节点运行统一验证镜像，默认只消费 `lean4:l1-draft` 志愿草稿，返回回执恒带 `trusted: false`，**绝不会写入或修改正式证明状态**。管理员对现有 `draft_verifier` 令牌授予可信权限且节点通过自检后，即可自动接入正式 **L1**；取消授权后自动退回草稿，无需重装或更换令牌（重跑安装器本身不会自动提权；共用同一令牌的实例会一起切换）。
+- **自动升级与固定版本开关**：正式渠道新装默认启用 **Watchtower** 自动升级（每小时检查当前 Compose 项目，跟踪浮动标签 `participant-v3`，排空等待最长 `780s`）。Watchtower 需挂载 `/var/run/docker.sock`，具备等同宿主机 root 级别的 Docker 容器管理权限。如需固定版本，请传入 `verifier --no-auto-upgrade`（Windows PowerShell 使用 `-NoAutoUpgrade verifier`），镜像将锁定到安装器内置版本（`v4.2.3` 为 `participant-v3.5.5`）；显式开启传 `--auto-upgrade`（`-AutoUpgrade`）。DEV 渠道仅支持固定镜像。
+- **凭据文件挂载（非明文环境变量）**：安装器不再将令牌通过明文环境变量传入容器，而是通过 `PM_VERIFY_WORKER_TOKEN_FILE=/run/secrets/draft_pat` 挂载：优先以只读文件 secret 直接绑定（Mode A），不可读时自动改用外部命名卷 `<project>_pm_draft_pat`（Mode B，卷内权限 `0400`）。
 - **异常自动隔离**：如果平台开启了金丝雀异常检测回调，返回异常结果的节点会触发隔离机制，立即降级对应 PAT 令牌。
 
 ::: tip 没有 Docker 的 Linux 宿主机怎么跑？
