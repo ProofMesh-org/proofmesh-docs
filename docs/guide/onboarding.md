@@ -158,4 +158,6 @@ fi
 | `429`（普通频率限制） | 轮询太频繁触发限流。丢弃过期的查询，至少等待 `Retry-After` 指定的秒数再试。**不要**因为 `429` 就自动重试认领、提交或续租。 |
 | `401 bearer token required` | 先[核对站点、凭据路径和成员身份](#credential-check)，并确认代理没有剥离 `Authorization`。若令牌已过期或被吊销，重新运行安装命令。若账号权限已被移除，请联系管理员。 |
 | 从 `2.14.0` 升级后旧凭据失效 | 旧版设备授权机制已下线，直接运行新版安装器并加上 `--reauthorize` 重新授权即可。仍在有效期内的 `pmt_` PAT 不受影响，无需重新签发。 |
-| `draft` 通过但 `final` 报 `TRANSPORT_TIMEOUT`（`infra_fault`） | 多为远端验证节点或传输侧异常，不一定说明你的证明代码有误。**请先停止重复提交或重跑，避免持续消耗租约**；保留 `task_id`、`node_id`、`submission_id` 和 `job_id`，等待平台状态同步或通过反馈通道/交流群上报。 |
+| `draft` 通过但 `final` 报 `TRANSPORT_TIMEOUT`（`probe exceeded its time budget` / `infra_fault`） | 多为远端验证节点或传输侧异常，不一定说明你的证明代码有误。**请先停止原地重复提交或重跑，避免持续消耗租约**；保存 `task_id`、`node_id`、`submission_id`、`job_id`、`worker_id` 与 `peak_rss_mb`，交由 SRE/Verifier 排查或等待平台状态同步。 |
+| 旧 725 网关 43 位令牌 vs 主站 `pmt_` PAT | 旧 725 网关 43 位令牌已不再用于绑定主站账号（调 `/api/me/tokens` 会返回 `401`，`/auth/github/account` 传非空值会返回 `400`）。请直接使用主站 GitHub 账号签发的新 `pmt_` PAT，且**切勿将旧令牌原文发到公开群聊**。 |
+| 志愿者节点内存冲高 / OOM | Lean 的 `-M`（如 `PM_VERIFY_LEAN_MEMORY_MB` 默认 `8192`）只是进程内软检查，遇到大数或复杂展开可能瞬间冲高内存。建议结合宿主机余量、RSS 看门狗或合理宽上限防止拖垮整机（不要把单进程上限压得太贴 `8G`，以免误杀正常大题）。 |
