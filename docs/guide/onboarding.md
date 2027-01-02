@@ -154,6 +154,8 @@ fi
 
 | 遇到的报错 | 原因与解决方法 |
 | --- | --- |
+| `503 host_maintenance`（MCP `-32012`） | 站点正在维护中，客户端不会自动重放请求。`api` / `doctor` 会提示稍后重试（支持的新版客户端会附带 `Retry-After` 秒数并在 MCP 侧推迟后台 `ping` 保活）。旧版 Python Host 的 `-32011` 状态码已弃用。 |
+| `https://` 或 `SOCKS` 代理被拒绝 | `v4.2.3` 客户端与 Windows 下载器在连接前会直接拒绝 `https://` 代理和 `SOCKS` 代理（`--proxy auto` 也不会回退）。请改用可信的 `http://host:port` 代理，或传 `--proxy direct`（安装器/下载器可设环境变量 `PROOFMESH_PROXY=direct`）。 |
 | `429 compression required` | 正式站的 `POST /mcp` 要求客户端开启 gzip 压缩（发送 `Accept-Encoding: gzip` 并能解压响应）。4.0.0+ 自带的 stdio 代理已经内置处理；如果你是直连或经过了自定义代理，请检查是否丢掉了该请求头——遇到这个报错时干等 `Retry-After` 是没用的。 |
 | `429`（普通频率限制） | 轮询太频繁触发限流。丢弃过期的查询，至少等待 `Retry-After` 指定的秒数再试。**不要**因为 `429` 就自动重试认领、提交或续租。 |
 | `401 bearer token required` | 先[核对站点、凭据路径和成员身份](#credential-check)，并确认代理没有剥离 `Authorization`。若令牌已过期或被吊销，重新运行安装命令。若账号权限已被移除，请联系管理员。 |
